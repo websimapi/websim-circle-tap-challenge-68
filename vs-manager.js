@@ -1,0 +1,281 @@
+import { room } from './leaderboard-api.js';
+
+export class VSManager {
+    constructor(game, ui) {
+        this.game = game;
+        this.ui = ui;
+        this.state = 'idle'; // idle, seeking, connecting, counting_down, playing, ended
+        this.opponent = null;
+        this.matchId = null;
+        this.opponentCanvas = document.getElementById('opponent-canvas');
+        this.ctx = this.opponentCanvas.getContext('2d');
+        this.currentUser = null;
+        
+        // Game sync data
+        this.lastPresenceUpdate = 0;
+        
+        // Initialization
+        this.init();
+    }
+
+    async init() {
+        this.currentUser = await window.websim.getCurrentUser();
+        
+        // Subscribe to presence for matchmaking and game state
+        room.subscribePresence((presence) => {
+            this.handlePresenceUpdate(presence);
+        });
+
+        room.subscribePresenceUpdateRequests((req, fromId) => {
+            this.handlePresenceRequest(req, fromId);
+        });
+
+        // Start render loop for opponent view
+        this.renderLoop();
+    }
+
+    startSeeking() {
+        this.state = 'seeking';
+        this.game.setMode('zen'); // Start Zen mode while waiting
+        this.ui.updateVSStatus('Searching for opponent...', true);
+        
+        room.updatePresence({
+            status: 'seeking',
+            vs_level: this.game.level,
+            vs_mode_active: true
+        });
+    }
+
+    cancelSeeking() {
+        this.state = 'idle';
+        this.game.setMode('standard');
+        this.ui.updateVSStatus('', false);
+        this.opponent = null;
+        
+        room.updatePresence({
+            status: 'idle',
+            vs_mode_active: false
+        });
+    }
+
+    handlePresenceUpdate(presence) {
+        if (this.state === 'seeking') {
+            this.attemptMatchmaking(presence);
+        } else if (this.state === 'playing' || this.state === 'counting_down') {
+            this.syncGameState(presence);
+        }
+    }
+
+    attemptMatchmaking(presence) {
+        const myId = room.clientId;
+        const potentialOpponents = Object.entries(presence)
+            .filter(([id, data]) => {
+                return id !== myId && 
+                       data.status === 'seeking' && 
+                       data.vs_mode_active;
+            });
+
+        if (potentialOpponents.length > 0) {
+            // Sort by ID to ensure deterministic pairing
+            potentialOpponents.sort((a, b) => a[0].localeCompare(b[0]));
+            const opponentId = potentialOpponents[0][0];
+            const opponentData = potentialOpponents[0][1];
+
+            // Lower ID initiates the invite
+            if (myId < opponentId) {
+                this.state = 'connecting';
+                room.requestPresenceUpdate(opponentId, { type: 'vs_invite', matchId: `${myId}-${opponentId}` });
+            }
+        }
+    }
+
+    handlePresenceRequest(req, fromId) {
+        if (req.type === 'vs_invite' && this.state === 'seeking') {
+            this.acceptMatch(fromId, req.matchId);
+        } else if (req.type === 'vs_accept' && (this.state === 'connecting' || this.state === 'seeking')) {
+            this.startMatch(fromId, req.matchId);
+        } else if (req.type === 'vs_damage') {
+             // Handled locally usually, but can enforce here
+        } else if (req.type === 'vs_end') {
+            if (this.state === 'playing') {
+                this.endMatch('win'); // Opponent died/quit
+            }
+        }
+    }
+
+    acceptMatch(opponentId, matchId) {
+        this.state = 'connecting';
+        this.matchId = matchId;
+        room.requestPresenceUpdate(opponentId, { type: 'vs_accept', matchId: matchId });
+        this.startMatch(opponentId, matchId);
+    }
+
+    startMatch(opponentId, matchId) {
+        this.opponent = room.peers[opponentId]; // { username, avatarUrl, ... }
+        this.opponentId = opponentId;
+        this.matchId = matchId;
+        this.state = 'counting_down';
+
+        this.ui.setupVSMatch(this.opponent);
+        
+        // Reset game for match
+        this.game.setMode('vs');
+        this.game.reset(); // Resets local state
+        
+        // Initial VS State
+        room.updatePresence({
+            status: 'playing',
+            matchId: matchId,
+            vs_health: 300,
+            vs_level: 1,
+            vs_angle: 0,
+            vs_targetStart: 0,
+            vs_targetSize: 0.4
+        });
+
+        // Countdown
+        let count = 3;
+        this.ui.updateVSStatus(`Starting in ${count}...`, true);
+        const interval = setInterval(() => {
+            count--;
+            if (count > 0) {
+                this.ui.updateVSStatus(`Starting in ${count}...`, true);
+            } else {
+                clearInterval(interval);
+                this.state = 'playing';
+                this.ui.updateVSStatus('FIGHT!', true);
+                setTimeout(() => this.ui.updateVSStatus('', false), 1000);
+                this.game.start('medium'); // VS uses medium speed baseline? Or adaptive.
+            }
+        }, 1000);
+    }
+
+    syncGameState(presence) {
+        if (!this.opponentId || !presence[this.opponentId]) {
+            // Opponent disconnected
+            if (this.state === 'playing') {
+                this.endMatch('win');
+            }
+            return;
+        }
+
+        const oppData = presence[this.opponentId];
+        
+        // Update opponent UI
+        this.ui.updateOpponentHearts(oppData.vs_health || 0);
+        
+        // Logic for drain
+        if (this.state === 'playing') {
+            const myLevel = this.game.level;
+            const oppLevel = oppData.vs_level || 1;
+            
+            // This is calculated in game loop locally, but we can verify here
+            this.game.setOpponentLevel(oppLevel);
+
+            // Check if opponent died
+            if ((oppData.vs_health || 0) <= 0) {
+                this.endMatch('win');
+            }
+        }
+
+        // Store render data
+        this.opponentRenderData = {
+            angle: oppData.vs_angle || 0,
+            targetStart: oppData.vs_targetStart || 0,
+            targetSize: oppData.vs_targetSize || 0
+        };
+    }
+
+    updateGameLoop(deltaTime) {
+        if (this.state !== 'playing') return;
+
+        // Broadcast my state occasionally (e.g. 10Hz) or on critical change
+        const now = performance.now();
+        if (now - this.lastPresenceUpdate > 100) {
+            room.updatePresence({
+                vs_health: this.game.health,
+                vs_level: this.game.level,
+                vs_angle: this.game.angle,
+                vs_targetStart: this.game.targetStartAngle,
+                vs_targetSize: this.game.targetSize
+            });
+            this.lastPresenceUpdate = now;
+        }
+
+        // Check loss condition
+        if (this.game.health <= 0) {
+            this.endMatch('loss');
+        }
+    }
+
+    endMatch(result) { // 'win' or 'loss'
+        this.state = 'ended';
+        this.game.gameOver(result === 'win' ? 'You Win!' : 'You Died', result);
+        
+        room.updatePresence({
+            status: 'idle',
+            vs_mode_active: false
+        });
+        
+        room.requestPresenceUpdate(this.opponentId, { type: 'vs_end' });
+
+        // Save result
+        if (this.game.onGameOver) {
+             this.game.onGameOver({
+                score: this.game.score, // Maybe unused in VS
+                level: this.game.level,
+                difficulty: 'vs', // standard string for DB
+                mode: 'vs',
+                result: result,
+                opponent: this.opponent ? this.opponent.username : 'Unknown',
+                timestamp: new Date().toISOString()
+             });
+        }
+    }
+
+    renderLoop() {
+        requestAnimationFrame(() => this.renderLoop());
+        
+        if (!this.opponentRenderData) return;
+
+        const ctx = this.ctx;
+        const w = this.opponentCanvas.width;
+        const h = this.opponentCanvas.height;
+        const cx = w/2;
+        const cy = h/2;
+        const r = w * 0.4;
+        const lw = 6;
+
+        ctx.clearRect(0, 0, w, h);
+
+        // Track
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI*2);
+        ctx.strokeStyle = '#0f3460';
+        ctx.lineWidth = lw;
+        ctx.stroke();
+
+        // Target
+        const d = this.opponentRenderData;
+        if (d.targetSize > 0) {
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, d.targetStart, d.targetStart + d.targetSize);
+            ctx.strokeStyle = '#4CAF50';
+            ctx.lineWidth = lw;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+        }
+
+        // Cursor
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(d.angle);
+        ctx.beginPath();
+        ctx.moveTo(0, -r + lw/2);
+        ctx.lineTo(0, -r - lw/2);
+        ctx.strokeStyle = '#e94560';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.restore();
+    }
+}
