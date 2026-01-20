@@ -15,10 +15,11 @@ const blobToDataURL = (blob) => {
   });
 };
 const prefetchAvatar = async (user) => {
-  if (!user || !user.avatar_url) {
+  if (!user) return null;
+  const originalUrl = user.avatar_url || user.avatarUrl;
+  if (!originalUrl) {
     return null;
   }
-  const originalUrl = user.avatar_url;
   const sources = [
     `https://api.cors.lol/?url=${encodeURIComponent(originalUrl)}`,
     `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(originalUrl)}`,
@@ -69,7 +70,7 @@ const renderPlayer = async (data) => {
       false,
       {
         fileName: "<stdin>",
-        lineNumber: 61,
+        lineNumber: 64,
         columnNumber: 7
       }
     )
