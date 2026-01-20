@@ -70,57 +70,35 @@ const EndScreenOverlay = ({ score, level, user, isGameOver, prefetchedAvatarUrl,
   if (isVS) {
     const result = config.result;
     const playerWon = result === "win";
-    return /* @__PURE__ */ jsxDEV(AbsoluteFill, { style: { fontFamily: "Arial, sans-serif", fontWeight: "bold" }, children: [
-      /* @__PURE__ */ jsxDEV("div", { style: {
-        position: "absolute",
-        top: 0,
-        left: 0,
-        width: "100%",
-        height: "50%",
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        backgroundColor: "rgba(0,0,0,0.6)",
-        opacity,
-        zIndex: 100
-      }, children: /* @__PURE__ */ jsxDEV("div", { style: {
-        fontSize: "5.5rem",
+    return /* @__PURE__ */ jsxDEV(AbsoluteFill, { style: { fontFamily: "Arial, sans-serif", fontWeight: "bold", opacity, zIndex: 100 }, children: [
+      /* @__PURE__ */ jsxDEV(AbsoluteFill, { style: { height: "50%", top: 0, justifyContent: "center", alignItems: "center", backgroundColor: "rgba(0,0,0,0.7)" }, children: /* @__PURE__ */ jsxDEV("div", { style: {
+        fontSize: "5rem",
         color: playerWon ? "#e94560" : "#4CAF50",
-        textShadow: "0 4px 20px rgba(0,0,0,1)",
-        transform: `scale(${scaleIn})`
+        textShadow: "0 5px 15px rgba(0,0,0,0.8)",
+        transform: `scale(${scaleIn})`,
+        letterSpacing: "5px"
       }, children: playerWon ? "DEFEAT" : "VICTORY" }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 91,
+        lineNumber: 79,
         columnNumber: 21
       }) }, void 0, false, {
         fileName: "<stdin>",
         lineNumber: 78,
         columnNumber: 17
       }),
-      /* @__PURE__ */ jsxDEV("div", { style: {
-        position: "absolute",
-        top: "50%",
-        left: 0,
-        width: "100%",
-        height: "50%",
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        backgroundColor: "rgba(0,0,0,0.4)",
-        opacity,
-        zIndex: 100
-      }, children: /* @__PURE__ */ jsxDEV("div", { style: {
-        fontSize: "5.5rem",
+      /* @__PURE__ */ jsxDEV(AbsoluteFill, { style: { height: "50%", top: "50%", justifyContent: "center", alignItems: "center", backgroundColor: "rgba(0,0,0,0.7)" }, children: /* @__PURE__ */ jsxDEV("div", { style: {
+        fontSize: "5rem",
         color: playerWon ? "#4CAF50" : "#e94560",
-        textShadow: "0 4px 20px rgba(0,0,0,1)",
-        transform: `scale(${scaleIn})`
+        textShadow: "0 5px 15px rgba(0,0,0,0.8)",
+        transform: `scale(${scaleIn})`,
+        letterSpacing: "5px"
       }, children: playerWon ? "VICTORY" : "DEFEAT" }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 115,
+        lineNumber: 92,
         columnNumber: 21
       }) }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 102,
+        lineNumber: 91,
         columnNumber: 17
       })
     ] }, void 0, true, {
@@ -131,42 +109,42 @@ const EndScreenOverlay = ({ score, level, user, isGameOver, prefetchedAvatarUrl,
   }
   const finalScoreText = `Final Score: ${score}`;
   const finalLevelText = `Level: ${level}`;
-  return /* @__PURE__ */ jsxDEV(AbsoluteFill, { style: { padding: "20px", fontFamily: "Arial, sans-serif", color: "white", opacity, backgroundColor: "rgba(0,0,0,0.6)" }, children: [
+  return /* @__PURE__ */ jsxDEV(AbsoluteFill, { style: { padding: "20px", fontFamily: "Arial, sans-serif", color: "white", opacity }, children: [
     user && /* @__PURE__ */ jsxDEV("div", { style: { position: "absolute", top: "20px", left: "20px", display: "flex", alignItems: "center", gap: "10px", transform: `scale(${scaleIn})` }, children: [
       /* @__PURE__ */ jsxDEV(Avatar, { user, prefetchedAvatarUrl }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 136,
+        lineNumber: 114,
         columnNumber: 21
       }),
       /* @__PURE__ */ jsxDEV("span", { style: { fontSize: "24px", fontWeight: "bold", textShadow: "2px 2px 4px #000" }, children: user.username }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 137,
+        lineNumber: 115,
         columnNumber: 21
       })
     ] }, void 0, true, {
       fileName: "<stdin>",
-      lineNumber: 135,
+      lineNumber: 113,
       columnNumber: 18
     }),
     /* @__PURE__ */ jsxDEV("div", { style: { position: "absolute", top: "30px", right: "20px", fontSize: "24px", fontWeight: "bold", textShadow: "2px 2px 4px #000", transform: `scale(${scaleIn})`, textAlign: "right" }, children: [
       /* @__PURE__ */ jsxDEV("div", { children: finalScoreText }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 144,
+        lineNumber: 122,
         columnNumber: 17
       }),
       /* @__PURE__ */ jsxDEV("div", { children: finalLevelText }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 145,
+        lineNumber: 123,
         columnNumber: 17
       })
     ] }, void 0, true, {
       fileName: "<stdin>",
-      lineNumber: 143,
+      lineNumber: 121,
       columnNumber: 13
     })
   ] }, void 0, true, {
     fileName: "<stdin>",
-    lineNumber: 132,
+    lineNumber: 110,
     columnNumber: 9
   });
 };
@@ -175,7 +153,7 @@ const HeartIcon = ({ percentage }) => {
   return /* @__PURE__ */ jsxDEV("div", { style: { width: "24px", height: "24px", position: "relative" }, children: /* @__PURE__ */ jsxDEV("svg", { viewBox: "0 0 24 24", style: { width: "100%", height: "100%", overflow: "visible" }, children: [
     /* @__PURE__ */ jsxDEV("path", { fill: "#330000", stroke: "#550000", strokeWidth: "2", d: "M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" }, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 158,
+      lineNumber: 136,
       columnNumber: 17
     }),
     /* @__PURE__ */ jsxDEV(
@@ -189,29 +167,29 @@ const HeartIcon = ({ percentage }) => {
       false,
       {
         fileName: "<stdin>",
-        lineNumber: 159,
+        lineNumber: 137,
         columnNumber: 17
       }
     )
   ] }, void 0, true, {
     fileName: "<stdin>",
-    lineNumber: 157,
+    lineNumber: 135,
     columnNumber: 13
   }) }, void 0, false, {
     fileName: "<stdin>",
-    lineNumber: 156,
+    lineNumber: 134,
     columnNumber: 9
   });
 };
 const PlayerSection = ({ user, avatarUrl, frameData, config, isOpponent }) => {
-  const level = frameData.level || 1;
-  const health = frameData.health || 0;
+  const level = isOpponent ? frameData.level || 1 : frameData.level || 1;
+  const health = isOpponent ? frameData.health || 0 : frameData.health || 0;
   const hearts = [];
   for (let i = 0; i < 3; i++) {
     const h = Math.max(0, Math.min(100, health - i * 100)) / 100;
     hearts.push(/* @__PURE__ */ jsxDEV(HeartIcon, { percentage: h }, i, false, {
       fileName: "<stdin>",
-      lineNumber: 176,
+      lineNumber: 154,
       columnNumber: 21
     }));
   }
@@ -219,36 +197,36 @@ const PlayerSection = ({ user, avatarUrl, frameData, config, isOpponent }) => {
     /* @__PURE__ */ jsxDEV("div", { style: { position: "absolute", top: 15, left: 15, display: "flex", alignItems: "center", gap: "10px", zIndex: 10 }, children: [
       /* @__PURE__ */ jsxDEV(Avatar, { user, prefetchedAvatarUrl: avatarUrl }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 184,
+        lineNumber: 162,
         columnNumber: 17
       }),
       /* @__PURE__ */ jsxDEV("span", { style: { fontSize: "1.2rem", fontWeight: "bold", color: "#fff", textShadow: "0 2px 4px rgba(0,0,0,0.5)" }, children: user ? user.username : "Unknown" }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 185,
+        lineNumber: 163,
         columnNumber: 17
       })
     ] }, void 0, true, {
       fileName: "<stdin>",
-      lineNumber: 183,
+      lineNumber: 161,
       columnNumber: 13
     }),
     /* @__PURE__ */ jsxDEV("div", { style: { position: "absolute", top: 15, right: 15, display: "flex", flexDirection: "column", alignItems: "flex-end", zIndex: 10 }, children: [
-      /* @__PURE__ */ jsxDEV("div", { style: { fontSize: "1.5rem", fontWeight: "bold", color: config.colors.fail, marginBottom: "5px" }, children: [
+      /* @__PURE__ */ jsxDEV("div", { style: { display: "flex", gap: "4px", marginBottom: "5px" }, children: hearts }, void 0, false, {
+        fileName: "<stdin>",
+        lineNumber: 168,
+        columnNumber: 17
+      }),
+      /* @__PURE__ */ jsxDEV("div", { style: { fontSize: "1.5rem", fontWeight: "bold", color: config.colors.fail }, children: [
         "Score: ",
         frameData.score || 0
       ] }, void 0, true, {
         fileName: "<stdin>",
-        lineNumber: 190,
-        columnNumber: 17
-      }),
-      /* @__PURE__ */ jsxDEV("div", { style: { display: "flex", gap: "4px" }, children: hearts }, void 0, false, {
-        fileName: "<stdin>",
-        lineNumber: 191,
+        lineNumber: 171,
         columnNumber: 17
       })
     ] }, void 0, true, {
       fileName: "<stdin>",
-      lineNumber: 189,
+      lineNumber: 167,
       columnNumber: 13
     }),
     /* @__PURE__ */ jsxDEV("div", { style: { width: "80%", height: "80%", position: "relative", display: "flex", justifyContent: "center", alignItems: "center" }, children: [
@@ -263,31 +241,31 @@ const PlayerSection = ({ user, avatarUrl, frameData, config, isOpponent }) => {
         false,
         {
           fileName: "<stdin>",
-          lineNumber: 199,
+          lineNumber: 177,
           columnNumber: 21
         }
       ) }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 198,
+        lineNumber: 176,
         columnNumber: 17
       }),
       /* @__PURE__ */ jsxDEV("div", { style: { width: "100%", height: "100%" }, children: /* @__PURE__ */ jsxDEV(GameCanvas, { frameData, config }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 206,
+        lineNumber: 184,
         columnNumber: 22
       }) }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 205,
+        lineNumber: 183,
         columnNumber: 17
       })
     ] }, void 0, true, {
       fileName: "<stdin>",
-      lineNumber: 197,
+      lineNumber: 175,
       columnNumber: 13
     })
   ] }, void 0, true, {
     fileName: "<stdin>",
-    lineNumber: 180,
+    lineNumber: 158,
     columnNumber: 9
   });
 };
@@ -324,7 +302,7 @@ const VSLayout = ({ frameData, config, prefetchedAvatarUrl, prefetchedOpponentAv
       false,
       {
         fileName: "<stdin>",
-        lineNumber: 237,
+        lineNumber: 215,
         columnNumber: 13
       }
     ),
@@ -341,13 +319,13 @@ const VSLayout = ({ frameData, config, prefetchedAvatarUrl, prefetchedOpponentAv
       false,
       {
         fileName: "<stdin>",
-        lineNumber: 244,
+        lineNumber: 222,
         columnNumber: 13
       }
     )
   ] }, void 0, true, {
     fileName: "<stdin>",
-    lineNumber: 236,
+    lineNumber: 214,
     columnNumber: 9
   });
 };
