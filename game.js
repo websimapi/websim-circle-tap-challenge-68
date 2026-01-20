@@ -1,10 +1,10 @@
 import { hsl } from 'd3-color';
 import { getHslStringForLevel, isAngleInArc, getComputedColors } from './utils.js';
-import { initAudio, playSuccess, playFail, playStart, getAudioData } from './audio.js';
-import { difficulties } from './game-config.js';
-import { GameRenderer } from './game-renderer.js';
+import { initAudio, playSuccess, playFail, playStart } from './audio.js';
+// removed draw-related imports
 
-// removed const difficulties = { ... }
+import { GameRenderer } from './game-renderer.js';
+import { difficulties } from './game-config.js';
 
 // A simplified interface to the LocalStorageSync class in leaderboard.js
 const localScoreManager = {
@@ -22,13 +22,19 @@ const localScoreManager = {
     }
 };
 
+// removed difficulties constant (moved to game-config.js)
+
 export class Game {
     constructor(canvas) {
         this.colors = getComputedColors();
-        this.renderer = new GameRenderer(canvas);
         
-        // removed this.ctx, this.devicePixelRatio, this.size, this.radius, this.lineWidth
-        // All drawing state moved to GameRenderer
+        // Renderer handles canvas and drawing
+        this.renderer = new GameRenderer(canvas, this.colors);
+        
+        // Visual dimensions for logic (synced from renderer)
+        this.size = 0;
+        this.radius = 0;
+        this.lineWidth = 0;
 
         // Game state
         this.gameState = 'start';
@@ -95,13 +101,13 @@ export class Game {
     }
 
     resizeCanvas() {
-        const parent = this.renderer.canvas.parentElement;
-        this.renderer.resize(
-            parent.offsetWidth, 
-            parent.offsetHeight, 
-            difficulties[this.currentDifficulty].trackWidthFactor
-        );
-        
+        const dimensions = this.renderer.resize(this.currentDifficulty);
+        if (dimensions) {
+            this.size = dimensions.size;
+            this.radius = dimensions.radius;
+            this.lineWidth = dimensions.lineWidth;
+        }
+
         if (this.gameState !== 'playing') {
             this.draw();
         }
@@ -195,31 +201,28 @@ export class Game {
         if (this.onGameOver) this.onGameOver(this.lastGameData);
     }
 
-    // removed drawVisualizer(pulseAmount) {} - moved to game-renderer.js
-    
-    draw(pulseAmount = 0) {
-        // Clear expired failTap
-        if (this.failTap) {
-            const age = (performance.now() - this.failTap.timestamp) / 1000;
-            if (age >= 3) {
-                this.failTap = null;
-            }
-        }
+    // removed drawVisualizer() {} - logic moved to GameRenderer
 
-        const state = {
-            colors: this.colors,
+    draw() {
+        // Collect state to pass to renderer
+        const replayFrame = this.replayFrames[this.replayFrames.length-1];
+        
+        const renderState = {
             currentColorHsl: this.currentColorHsl,
-            targetStartAngle: this.targetStartAngle,
             targetSize: this.targetSize,
+            targetStartAngle: this.targetStartAngle,
             failTap: this.failTap,
             angle: this.angle,
-            pulseAmount: pulseAmount
+            replayFrame: replayFrame
         };
 
-        this.renderer.draw(state);
+        const isShowingFail = this.renderer.draw(renderState);
+        
+        // Sync failTap expiration if renderer says it's done
+        if (this.failTap && !isShowingFail) {
+            this.failTap = null;
+        }
     }
-    
-    // removed old draw() implementation - replaced by delegation above
 
     gameLoop(currentTime) {
         const deltaTime = (currentTime - this.lastFrameTime) / 1000;
@@ -231,18 +234,6 @@ export class Game {
         this.currentColorHsl.s += (this.targetColorHsl.s - this.currentColorHsl.s) * lerpFactor;
         this.currentColorHsl.l += (this.targetColorHsl.l - this.currentColorHsl.l) * lerpFactor;
         this.currentColorHsl.opacity += (this.targetColorHsl.opacity - this.currentColorHsl.opacity) * lerpFactor;
-
-        // Audio Analysis
-        const audioData = getAudioData();
-        let pulseAmount = 0;
-        if (audioData) {
-            let bass = 0;
-            for (let i = 0; i < 5; i++) {
-                bass += audioData[i];
-            }
-            bass /= 5;
-            pulseAmount = (bass / 255);
-        }
 
         if (this.gameState === 'playing') {
             this.angle += this.speed * this.direction * deltaTime;
@@ -274,7 +265,7 @@ export class Game {
                 level: this.level,
                 targetColor: this.currentColorHsl.toString(),
                 timestamp: currentTime,
-                pulseAmount: pulseAmount, // Store pulse for replay
+                pulseAmount: 0,
                 opponent: this.opponentState ? {...this.opponentState} : null
             });
         } else if (this.gameState === 'start' || this.gameState === 'gameover') {
@@ -283,14 +274,14 @@ export class Game {
             this.angle += idleSpeed * deltaTime;
         }
 
-        this.draw(pulseAmount);
+        this.draw();
         this.animationFrameId = requestAnimationFrame((t) => this.gameLoop(t));
     }
 
     handleTap() {
         if (this.gameState !== 'playing') return;
         
-        const angleTolerance = Math.atan2(this.renderer.lineWidth / 2.5, this.renderer.radius);
+        const angleTolerance = Math.atan2(this.lineWidth / 2.5, this.radius);
         const inZone = isAngleInArc(this.angle, this.targetStartAngle - angleTolerance, this.targetSize + 2 * angleTolerance);
 
         if (inZone) {
@@ -347,6 +338,7 @@ export class Game {
                 // Lose 1 full heart
                 this.health = Math.max(0, this.health - 100);
                 this.generateNewTarget();
+                // Check death is handled in update loop via vsManagerUpdate hook usually
             }
         }
     }

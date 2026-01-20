@@ -83,32 +83,17 @@ const StarfieldBackground = () => {
   }, []);
   const frame = useCurrentFrame();
   React.useEffect(() => {
-    if (!starsRef.current) return;
-    const positions = starsRef.current.geometry.attributes.position.array;
-    const count = positions.length / 3;
-    const initialZ = new Float32Array(count);
-    for (let i = 0; i < count; i++) {
-      initialZ[i] = positions[i * 3 + 2];
-    }
-    starsRef.current.userData.initialZ = initialZ;
-  }, []);
-  React.useEffect(() => {
     if (!starsRef.current || !rendererRef.current || !sceneRef.current || !cameraRef.current) return;
     const stars = starsRef.current;
     const positions = stars.geometry.attributes.position.array;
     const velocities = stars.geometry.attributes.velocity.array;
-    const initialZ = stars.userData.initialZ;
-    if (!initialZ) return;
-    for (let i = 0; i < positions.length / 3; i++) {
-      const velocity = velocities[i * 3 + 2];
-      const z = initialZ[i] + velocity * 2 * frame;
-      const depth = 2e3;
-      const cameraZ = cameraRef.current.position.z;
-      let wrappedZ = z;
-      if (wrappedZ > cameraZ) {
-        wrappedZ = (wrappedZ - cameraZ) % depth - depth + cameraZ;
+    for (let i = 0; i < positions.length; i += 3) {
+      positions[i + 2] += velocities[i + 2] * 2;
+      if (positions[i + 2] > cameraRef.current.position.z) {
+        positions[i] = (Math.random() - 0.5) * 2e3;
+        positions[i + 1] = (Math.random() - 0.5) * 2e3;
+        positions[i + 2] = -2e3;
       }
-      positions[i * 3 + 2] = wrappedZ;
     }
     stars.geometry.attributes.position.needsUpdate = true;
     rendererRef.current.render(sceneRef.current, cameraRef.current);
@@ -130,7 +115,7 @@ const StarfieldBackground = () => {
     false,
     {
       fileName: "<stdin>",
-      lineNumber: 143,
+      lineNumber: 123,
       columnNumber: 9
     }
   );

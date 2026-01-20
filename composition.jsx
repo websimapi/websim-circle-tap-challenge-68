@@ -1,1 +1,149 @@
-{"content":"import React from \"react\";\nimport { AbsoluteFill, useCurrentFrame, interpolate, Audio, Sequence, useVideoConfig } from \"remotion\";\nimport { StarfieldBackground } from \"./composition-background.jsx\";\nimport { GameCanvas, LevelDisplay, EndScreenOverlay, VSLayout } from \"./composition-components.jsx\";\n\n// removed StarfieldBackground() {} - moved to composition-background.jsx\n// removed Visualizer() {} - moved to composition-components.jsx\n// removed GameCanvas() {} - moved to composition-components.jsx\n// removed LevelDisplay() {} - moved to composition-components.jsx\n// removed Avatar() {} - moved to composition-components.jsx\n// removed EndScreenOverlay() {} - moved to composition-components.jsx\n// removed VSLayout() {} - moved to composition-components.jsx\n\nexport const ReplayComposition = ({ replayData, prefetchedAvatarUrl }) => {\n    const frame = useCurrentFrame();\n    const { fps, durationInFrames } = useVideoConfig();\n\n    if (!replayData || !replayData.frames || replayData.frames.length < 2) {\n        return <AbsoluteFill style={{ backgroundColor: '#1a1a2e', color: 'white', justifyContent: 'center', alignItems: 'center' }}>Loading replay...</AbsoluteFill>;\n    }\n\n    const { frames, config } = replayData;\n    const { currentUser } = config;\n    const isVS = config.mode === 'vs';\n\n    const startTime = frames[0].timestamp;\n    const gameEndTime = frames[frames.length - 1].timestamp;\n    const gameEndFrame = Math.ceil(((gameEndTime - startTime) / 1000) * 30);\n\n    const currentTimestamp = startTime + (frame / 30) * 1000;\n\n    let frameIndex;\n    if (frame < gameEndFrame) {\n         frameIndex = frames.findIndex(f => f.timestamp >= currentTimestamp);\n         if (frameIndex === -1) frameIndex = frames.length - 1; \n    } else {\n        frameIndex = frames.length - 1; \n    }\n\n    const currentFrameData = frames[frameIndex];\n    const score = currentFrameData.score;\n    const level = currentFrameData.level || 1;\n    const isGameOver = frameIndex === frames.length - 1 && !currentFrameData.success;\n\n    const showEndScreen = frame >= gameEndFrame;\n    const isDuringEndScreen = frame >= gameEndFrame && frame < gameEndFrame + 90;\n    const successFrames = frames.filter(f => f.success);\n\n    const MAX_VOLUME = 0.3;\n    const FADE_DURATION_FRAMES = 15 * fps;\n    let musicVolume;\n\n    if (durationInFrames <= 2 * FADE_DURATION_FRAMES) {\n        const midPoint = durationInFrames / 2;\n        musicVolume = interpolate(\n            frame,\n            [0, midPoint, durationInFrames],\n            [0, MAX_VOLUME, 0],\n            { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }\n        );\n    } else {\n        musicVolume = interpolate(\n            frame,\n            [0, FADE_DURATION_FRAMES, durationInFrames - FADE_DURATION_FRAMES, durationInFrames],\n            [0, MAX_VOLUME, MAX_VOLUME, 0],\n            { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }\n        );\n    }\n\n    return (\n        <AbsoluteFill style={{ backgroundColor: '#1a1a2e' }}>\n            <StarfieldBackground />\n            \n            {!showEndScreen && (\n                <div style={{ \n                    position: 'absolute',\n                    top: '20px', \n                    left: '20px',\n                    fontSize: 'clamp(1.2rem, 4vw, 2.2rem)', \n                    fontWeight: 'bold', \n                    color: config.colors.fail.trim(), \n                    fontFamily: 'Arial, sans-serif',\n                    zIndex: 10,\n                    textShadow: '0 2px 4px rgba(0,0,0,0.3)'\n                }}>\n                    {isVS ? '' : `Score: ${score}`}\n                </div>\n            )}\n\n            <AbsoluteFill style={{ justifyContent: 'center', alignItems: 'center' }}>\n                {!isVS && (\n                    <LevelDisplay key={`level-${level}`} level={level} isVisible={!showEndScreen || isDuringEndScreen} />\n                )}\n                \n                {isVS ? (\n                    <VSLayout frameData={currentFrameData} config={config} />\n                ) : (\n                    <div style={{ width: '90%', height: 'auto', aspectRatio: '1 / 1' }}>\n                        <GameCanvas frameData={currentFrameData} config={config} />\n                    </div>\n                )}\n            </AbsoluteFill>\n\n             {showEndScreen && <EndScreenOverlay score={score} level={level} user={currentUser} isGameOver={isGameOver} prefetchedAvatarUrl={prefetchedAvatarUrl} />}\n\n            <Audio src={\"/Infinite Orbit - Track 1 (Extended 2) - Sonauto.ogg\"} volume={musicVolume} loop />\n            <Audio src={\"/start_sound.mp3\"} volume={0.5} />\n\n            {successFrames.map((f, i) => {\n                const frameForAudio = Math.round(((f.timestamp - startTime) / 1000) * 30);\n                if (frameForAudio < gameEndFrame) {\n                   return (\n                     <Sequence key={`success-${i}`} from={frameForAudio}>\n                        <Audio src={\"/success.mp3\"} />\n                     </Sequence>\n                   );\n                }\n                return null;\n            })}\n\n            {isGameOver && (\n                <Sequence from={gameEndFrame -1}>\n                    <Audio src={\"/fail.mp3\"} />\n                </Sequence>\n            )}\n\n        </AbsoluteFill>\n    );\n};\n```Summary: Refactored `game.js` and `composition.jsx` into modular components. Created `game-config.js` for settings and `game-renderer.js` to handle canvas drawing logic. Split `composition.jsx` into `composition-background.jsx` and `composition-components.jsx` to reduce file size and improve maintainability. Updated imports and classes to reflect these structural changes."}
+import { jsxDEV } from "react/jsx-dev-runtime";
+import React from "react";
+import { AbsoluteFill, useCurrentFrame, interpolate, Audio, Sequence, useVideoConfig } from "remotion";
+import { StarfieldBackground } from "./composition-background.jsx";
+import { GameCanvas } from "./composition-visuals.jsx";
+import { LevelDisplay, EndScreenOverlay, VSLayout } from "./composition-ui.jsx";
+const ReplayComposition = ({ replayData, prefetchedAvatarUrl }) => {
+  const frame = useCurrentFrame();
+  const { fps, durationInFrames } = useVideoConfig();
+  if (!replayData || !replayData.frames || replayData.frames.length < 2) {
+    return /* @__PURE__ */ jsxDEV(AbsoluteFill, { style: { backgroundColor: "#1a1a2e", color: "white", justifyContent: "center", alignItems: "center" }, children: "Loading replay..." }, void 0, false, {
+      fileName: "<stdin>",
+      lineNumber: 20,
+      columnNumber: 16
+    });
+  }
+  const { frames, config } = replayData;
+  const { currentUser } = config;
+  const isVS = config.mode === "vs";
+  const startTime = frames[0].timestamp;
+  const gameEndTime = frames[frames.length - 1].timestamp;
+  const gameEndFrame = Math.ceil((gameEndTime - startTime) / 1e3 * 30);
+  const currentTimestamp = startTime + frame / 30 * 1e3;
+  let frameIndex;
+  if (frame < gameEndFrame) {
+    frameIndex = frames.findIndex((f) => f.timestamp >= currentTimestamp);
+    if (frameIndex === -1) frameIndex = frames.length - 1;
+  } else {
+    frameIndex = frames.length - 1;
+  }
+  const currentFrameData = frames[frameIndex];
+  const score = currentFrameData.score;
+  const level = currentFrameData.level || 1;
+  const isGameOver = frameIndex === frames.length - 1 && !currentFrameData.success;
+  const showEndScreen = frame >= gameEndFrame;
+  const isDuringEndScreen = frame >= gameEndFrame && frame < gameEndFrame + 90;
+  const successFrames = frames.filter((f) => f.success);
+  const MAX_VOLUME = 0.3;
+  const FADE_DURATION_FRAMES = 15 * fps;
+  let musicVolume;
+  if (durationInFrames <= 2 * FADE_DURATION_FRAMES) {
+    const midPoint = durationInFrames / 2;
+    musicVolume = interpolate(
+      frame,
+      [0, midPoint, durationInFrames],
+      [0, MAX_VOLUME, 0],
+      { extrapolateLeft: "clamp", extrapolateRight: "clamp" }
+    );
+  } else {
+    musicVolume = interpolate(
+      frame,
+      [0, FADE_DURATION_FRAMES, durationInFrames - FADE_DURATION_FRAMES, durationInFrames],
+      [0, MAX_VOLUME, MAX_VOLUME, 0],
+      { extrapolateLeft: "clamp", extrapolateRight: "clamp" }
+    );
+  }
+  return /* @__PURE__ */ jsxDEV(AbsoluteFill, { style: { backgroundColor: "#1a1a2e" }, children: [
+    /* @__PURE__ */ jsxDEV(StarfieldBackground, {}, void 0, false, {
+      fileName: "<stdin>",
+      lineNumber: 73,
+      columnNumber: 13
+    }),
+    !showEndScreen && /* @__PURE__ */ jsxDEV("div", { style: {
+      position: "absolute",
+      top: "20px",
+      left: "20px",
+      fontSize: "clamp(1.2rem, 4vw, 2.2rem)",
+      fontWeight: "bold",
+      color: config.colors.fail.trim(),
+      fontFamily: "Arial, sans-serif",
+      zIndex: 10,
+      textShadow: "0 2px 4px rgba(0,0,0,0.3)"
+    }, children: isVS ? "" : `Score: ${score}` }, void 0, false, {
+      fileName: "<stdin>",
+      lineNumber: 76,
+      columnNumber: 17
+    }),
+    /* @__PURE__ */ jsxDEV(AbsoluteFill, { style: { justifyContent: "center", alignItems: "center" }, children: [
+      !isVS && /* @__PURE__ */ jsxDEV(LevelDisplay, { level, isVisible: !showEndScreen || isDuringEndScreen }, `level-${level}`, false, {
+        fileName: "<stdin>",
+        lineNumber: 93,
+        columnNumber: 21
+      }),
+      isVS ? /* @__PURE__ */ jsxDEV(VSLayout, { frameData: currentFrameData, config }, void 0, false, {
+        fileName: "<stdin>",
+        lineNumber: 97,
+        columnNumber: 21
+      }) : /* @__PURE__ */ jsxDEV("div", { style: { width: "90%", height: "auto", aspectRatio: "1 / 1" }, children: /* @__PURE__ */ jsxDEV(GameCanvas, { frameData: currentFrameData, config }, void 0, false, {
+        fileName: "<stdin>",
+        lineNumber: 100,
+        columnNumber: 25
+      }) }, void 0, false, {
+        fileName: "<stdin>",
+        lineNumber: 99,
+        columnNumber: 21
+      })
+    ] }, void 0, true, {
+      fileName: "<stdin>",
+      lineNumber: 91,
+      columnNumber: 13
+    }),
+    showEndScreen && /* @__PURE__ */ jsxDEV(EndScreenOverlay, { score, level, user: currentUser, isGameOver, prefetchedAvatarUrl }, void 0, false, {
+      fileName: "<stdin>",
+      lineNumber: 105,
+      columnNumber: 32
+    }),
+    /* @__PURE__ */ jsxDEV(Audio, { src: "/Infinite Orbit - Track 1 (Extended 2) - Sonauto.ogg", volume: musicVolume, loop: true }, void 0, false, {
+      fileName: "<stdin>",
+      lineNumber: 107,
+      columnNumber: 13
+    }),
+    /* @__PURE__ */ jsxDEV(Audio, { src: "/start_sound.mp3", volume: 0.5 }, void 0, false, {
+      fileName: "<stdin>",
+      lineNumber: 108,
+      columnNumber: 13
+    }),
+    successFrames.map((f, i) => {
+      const frameForAudio = Math.round((f.timestamp - startTime) / 1e3 * 30);
+      if (frameForAudio < gameEndFrame) {
+        return /* @__PURE__ */ jsxDEV(Sequence, { from: frameForAudio, children: /* @__PURE__ */ jsxDEV(Audio, { src: "/success.mp3" }, void 0, false, {
+          fileName: "<stdin>",
+          lineNumber: 115,
+          columnNumber: 25
+        }) }, `success-${i}`, false, {
+          fileName: "<stdin>",
+          lineNumber: 114,
+          columnNumber: 22
+        });
+      }
+      return null;
+    }),
+    isGameOver && /* @__PURE__ */ jsxDEV(Sequence, { from: gameEndFrame - 1, children: /* @__PURE__ */ jsxDEV(Audio, { src: "/fail.mp3" }, void 0, false, {
+      fileName: "<stdin>",
+      lineNumber: 124,
+      columnNumber: 21
+    }) }, void 0, false, {
+      fileName: "<stdin>",
+      lineNumber: 123,
+      columnNumber: 17
+    })
+  ] }, void 0, true, {
+    fileName: "<stdin>",
+    lineNumber: 72,
+    columnNumber: 9
+  });
+};
+export {
+  ReplayComposition
+};
