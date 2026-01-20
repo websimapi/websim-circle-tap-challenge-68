@@ -14,10 +14,14 @@
     <!-- Opponent View (VS Mode) -->
     <div id="opponent-view" class="hidden">
         <div class="opponent-info">
-            <span id="opponent-name">Waiting...</span>
+            <div class="opponent-identity">
+                <img id="opponent-pfp" class="vs-pfp" alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
+                <span id="opponent-name">Waiting...</span>
+            </div>
             <div class="hearts-container small" id="opponent-hearts">
                 <!-- Generated in JS -->
             </div>
+            <div id="opponent-score" class="vs-score-text">Score: 0</div>
         </div>
         <canvas id="opponent-canvas" width="100" height="100"></canvas>
     </div>
@@ -27,6 +31,7 @@
         <div class="hearts-container" id="player-hearts">
             <!-- Generated in JS -->
         </div>
+        <div id="player-vs-score" class="vs-score-text">Score: 0</div>
     </div>
 
     <div id="game-container">

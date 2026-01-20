@@ -177,10 +177,13 @@ const PlayerSection = ({ user, avatarUrl, frameData, config, isOpponent }) => {
       columnNumber: 13
     }),
     /* @__PURE__ */ jsxDEV("div", { style: { position: "absolute", top: 15, right: 15, display: "flex", flexDirection: "column", alignItems: "flex-end", zIndex: 10 }, children: [
-      !isOpponent && /* @__PURE__ */ jsxDEV("div", { style: { fontSize: "1.5rem", fontWeight: "bold", color: config.colors.fail, marginBottom: "5px" }, children: frameData.score }, void 0, false, {
+      /* @__PURE__ */ jsxDEV("div", { style: { fontSize: "1.5rem", fontWeight: "bold", color: config.colors.fail, marginBottom: "5px" }, children: [
+        "Score: ",
+        frameData.score || 0
+      ] }, void 0, true, {
         fileName: "<stdin>",
         lineNumber: 132,
-        columnNumber: 33
+        columnNumber: 17
       }),
       /* @__PURE__ */ jsxDEV("div", { style: { display: "flex", gap: "4px" }, children: hearts }, void 0, false, {
         fileName: "<stdin>",
@@ -223,7 +226,7 @@ const PlayerSection = ({ user, avatarUrl, frameData, config, isOpponent }) => {
   });
 };
 const VSLayout = ({ frameData, config, prefetchedAvatarUrl, prefetchedOpponentAvatarUrl }) => {
-  const oppData = frameData.opponent || { angle: -Math.PI / 2, targetStart: 0, targetSize: 0, level: 1, health: 300 };
+  const oppData = frameData.opponent || { angle: -Math.PI / 2, targetStart: 0, targetSize: 0, level: 1, health: 300, score: 0 };
   const opponentFrame = {
     angle: oppData.angle,
     targetStartAngle: oppData.targetStart,
@@ -233,7 +236,8 @@ const VSLayout = ({ frameData, config, prefetchedAvatarUrl, prefetchedOpponentAv
     success: false,
     fail: false,
     level: oppData.level,
-    health: oppData.health
+    health: oppData.health,
+    score: oppData.score || 0
   };
   return /* @__PURE__ */ jsxDEV("div", { style: { display: "flex", flexDirection: "column", width: "100%", height: "100%" }, children: [
     /* @__PURE__ */ jsxDEV(
@@ -249,7 +253,7 @@ const VSLayout = ({ frameData, config, prefetchedAvatarUrl, prefetchedOpponentAv
       false,
       {
         fileName: "<stdin>",
-        lineNumber: 168,
+        lineNumber: 169,
         columnNumber: 13
       }
     ),
@@ -266,13 +270,13 @@ const VSLayout = ({ frameData, config, prefetchedAvatarUrl, prefetchedOpponentAv
       false,
       {
         fileName: "<stdin>",
-        lineNumber: 175,
+        lineNumber: 176,
         columnNumber: 13
       }
     )
   ] }, void 0, true, {
     fileName: "<stdin>",
-    lineNumber: 167,
+    lineNumber: 168,
     columnNumber: 9
   });
 };

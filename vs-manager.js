@@ -128,6 +128,7 @@ export class VSManager {
             matchId: matchId,
             vs_health: 300,
             vs_level: 1,
+            vs_score: 0,
             vs_angle: 0,
             vs_targetStart: 0,
             vs_targetSize: 0.4
@@ -166,6 +167,7 @@ export class VSManager {
         
         // Update opponent UI
         this.ui.updateOpponentHearts(oppData.vs_health || 0);
+        this.ui.updateOpponentScore(oppData.vs_score || 0);
         
         // Logic for drain
         if (this.state === 'playing') {
@@ -187,6 +189,7 @@ export class VSManager {
             targetStart: oppData.vs_targetStart || 0,
             targetSize: oppData.vs_targetSize || 0,
             level: oppData.vs_level || 1,
+            score: oppData.vs_score || 0,
             health: oppData.vs_health || 300
         };
 
@@ -218,6 +221,7 @@ export class VSManager {
             this.currentOpponentState.targetStart = this.targetOpponentState.targetStart;
             this.currentOpponentState.targetSize = this.targetOpponentState.targetSize;
             this.currentOpponentState.level = this.targetOpponentState.level;
+            this.currentOpponentState.score = this.targetOpponentState.score;
             this.currentOpponentState.health = this.targetOpponentState.health;
 
             // Update Game's view of opponent for Replay recording
@@ -230,6 +234,7 @@ export class VSManager {
             room.updatePresence({
                 vs_health: this.game.health,
                 vs_level: this.game.level,
+                vs_score: this.game.score,
                 vs_angle: this.game.angle,
                 vs_targetStart: this.game.targetStartAngle,
                 vs_targetSize: this.game.targetSize

@@ -84,7 +84,21 @@ export class UIController {
     }
 
     updateScore(score) {
-        this.elements.scoreEl.textContent = score;
+        if (!this.elements.scoreDisplay.classList.contains('hidden')) {
+            this.elements.scoreEl.textContent = score;
+        }
+        // Always update player VS score just in case
+        const playerVsScore = document.getElementById('player-vs-score');
+        if (playerVsScore) {
+            playerVsScore.textContent = `Score: ${score}`;
+        }
+    }
+
+    updateOpponentScore(score) {
+        const opponentScore = document.getElementById('opponent-score');
+        if (opponentScore) {
+            opponentScore.textContent = `Score: ${score}`;
+        }
     }
 
     updateLevel(level, isInitial = false) {
@@ -190,6 +204,7 @@ export class UIController {
 
     setupVSMatch(opponent) {
         this.elements.difficultyIndicator.classList.add('hidden');
+        this.elements.scoreDisplay.classList.add('hidden'); // Hide main score
         this.elements.playerHeartsContainer.classList.remove('hidden');
         this.elements.opponentView.classList.remove('hidden');
         
@@ -201,6 +216,11 @@ export class UIController {
 
         // Setup Opponent
         document.getElementById('opponent-name').textContent = opponent.username;
+        const pfpEl = document.getElementById('opponent-pfp');
+        if (pfpEl) {
+            pfpEl.src = opponent.avatarUrl || `https://images.websim.com/avatar/${opponent.username}`;
+        }
+
         const oppHeartsEl = document.getElementById('opponent-hearts');
         oppHeartsEl.innerHTML = '';
         for(let i=0; i<3; i++) {
@@ -255,6 +275,10 @@ export class UIController {
         this.elements.playerHeartsContainer.classList.add('hidden');
         this.elements.opponentView.classList.add('hidden');
         this.elements.vsStatusDisplay.classList.add('hidden');
+        // Ensure main score is visible if not in menu
+        if (this.elements.startMenu.classList.contains('hidden') && this.elements.gameOverMenu.classList.contains('hidden')) {
+            this.elements.scoreDisplay.classList.remove('hidden');
+        }
     }
 
     clearTimeouts() {
