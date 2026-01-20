@@ -438,6 +438,10 @@ export class Game {
                 playFail();
                 // Zen penalty: reduced score, drop level
                 this.score = Math.max(0, this.score - 5);
+
+                // Reduce speed to help recover (clamped to base speed)
+                this.speed = Math.max(difficulties[this.currentDifficulty].speed, this.speed / 1.1);
+
                 if (this.level > 1) {
                     this.level--;
                     this.tapsThisLevel = 0;

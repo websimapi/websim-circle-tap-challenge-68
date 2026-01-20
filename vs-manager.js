@@ -145,7 +145,7 @@ export class VSManager {
                 this.state = 'playing';
                 this.ui.updateVSStatus('FIGHT!', true);
                 setTimeout(() => this.ui.updateVSStatus('', false), 1000);
-                this.game.start('medium'); // VS uses medium speed baseline? Or adaptive.
+                this.game.start('easy'); 
             }
         }, 1000);
     }
