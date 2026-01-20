@@ -120,6 +120,7 @@ export class VSManager {
         
         // Reset game for match
         this.game.setMode('vs');
+        this.game.setDifficulty('easy'); // Ensure visuals are easy during countdown
         this.game.reset(); // Resets local state
         
         // Initial VS State
@@ -164,9 +165,11 @@ export class VSManager {
         }
 
         const oppData = presence[this.opponentId];
+        // Handle undefined health (initial state) by defaulting to 300, but allow 0 (death)
+        const oppHealth = oppData.vs_health !== undefined ? oppData.vs_health : 300;
         
         // Update opponent UI
-        this.ui.updateOpponentHearts(oppData.vs_health || 0);
+        this.ui.updateOpponentHearts(oppHealth);
         this.ui.updateOpponentScore(oppData.vs_score || 0);
         
         // Logic for drain
@@ -178,7 +181,7 @@ export class VSManager {
             this.game.setOpponentLevel(oppLevel);
 
             // Check if opponent died
-            if ((oppData.vs_health || 0) <= 0) {
+            if (oppHealth <= 0) {
                 this.endMatch('win');
             }
         }
@@ -190,7 +193,7 @@ export class VSManager {
             targetSize: oppData.vs_targetSize || 0,
             level: oppData.vs_level || 1,
             score: oppData.vs_score || 0,
-            health: oppData.vs_health || 300
+            health: oppHealth
         };
 
         // Initialize current state if not set

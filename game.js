@@ -77,7 +77,7 @@ export class Game {
         this.mode = mode;
         if (mode === 'zen') {
              this.gameState = 'playing'; // Auto start for zen
-             this.currentDifficulty = 'easy';
+             this.setDifficulty('easy');
              this.level = 1;
              this.generateNewTarget();
              this.currentColorHsl = hsl(getHslStringForLevel(1));
