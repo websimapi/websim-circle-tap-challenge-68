@@ -255,6 +255,9 @@ export class Game {
                     this.health = Math.max(0, this.health - drain);
                 }
 
+                // Snap to 0 if very low to ensure death triggers reliably
+                if (this.health < 1) this.health = 0;
+
                 if (this.vsManagerUpdate) this.vsManagerUpdate(deltaTime);
             }
 

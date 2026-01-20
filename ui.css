@@ -233,7 +233,10 @@
 
 .heart-fill {
     fill: #ff0000;
-    transition: y 0.2s; /* Animated drain */
+}
+
+.heart-fill-rect {
+    transition: y 0.2s linear; /* Animated drain */
 }
 
 @keyframes pulse-heart {
