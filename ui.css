@@ -141,7 +141,7 @@
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    gap: 5px;
+    gap: 0px;
 }
 
 #opponent-view {
@@ -157,17 +157,18 @@
 
 .opponent-info {
     background: rgba(0, 0, 0, 0.5);
-    padding: 6px 8px;
+    padding: 6px 10px;
     border-radius: 8px;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 0px;
 }
 
 .opponent-identity {
     display: flex;
     align-items: center;
     gap: 4px;
+    margin-bottom: 2px;
 }
 
 .vs-pfp {
@@ -190,7 +191,7 @@
     font-weight: bold;
     color: var(--accent-color);
     text-shadow: 0 1px 2px rgba(0,0,0,0.8);
-    margin-top: 0;
+    margin-top: -2px; /* Pull up to hug the hearts closer */
 }
 
 #opponent-canvas {
@@ -210,6 +211,8 @@
 .hearts-container.small {
     transform: scale(0.6);
     transform-origin: top left;
+    height: 20px; /* Limit height so scale doesn't leave excess phantom space below */
+    margin-bottom: 2px;
 }
 
 .heart-wrapper {
