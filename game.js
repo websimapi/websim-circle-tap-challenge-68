@@ -1,7 +1,10 @@
 import { hsl } from 'd3-color';
 import { getHslStringForLevel, isAngleInArc, getComputedColors } from './utils.js';
 import { initAudio, playSuccess, playFail, playStart, getAudioData } from './audio.js';
-import { submitScore } from './leaderboard-api.js'; // This seems unused, but let's keep it in case it's needed elsewhere
+import { difficulties } from './game-config.js';
+import { GameRenderer } from './game-renderer.js';
+
+// removed const difficulties = { ... }
 
 // A simplified interface to the LocalStorageSync class in leaderboard.js
 const localScoreManager = {
@@ -19,23 +22,13 @@ const localScoreManager = {
     }
 };
 
-export const difficulties = {
-    easy: { speed: 1.2 * Math.PI, size: 0.4, trackWidthFactor: 0.12 }, 
-    medium: { speed: 1.5 * Math.PI, size: 0.25, trackWidthFactor: 0.07 },
-    hard: { speed: 1.8 * Math.PI, size: 0.15, trackWidthFactor: 0.035 }
-};
-
 export class Game {
     constructor(canvas) {
-        this.canvas = canvas;
-        this.ctx = canvas.getContext('2d');
         this.colors = getComputedColors();
+        this.renderer = new GameRenderer(canvas);
         
-        // Canvas/Drawing state
-        this.devicePixelRatio = window.devicePixelRatio || 1;
-        this.size = 0;
-        this.radius = 0;
-        this.lineWidth = 0;
+        // removed this.ctx, this.devicePixelRatio, this.size, this.radius, this.lineWidth
+        // All drawing state moved to GameRenderer
 
         // Game state
         this.gameState = 'start';
@@ -102,27 +95,12 @@ export class Game {
     }
 
     resizeCanvas() {
-        const parent = this.canvas.parentElement;
-        const parentWidth = parent.offsetWidth;
-        const parentHeight = parent.offsetHeight;
-
-        // Determine the smallest dimension to ensure the circle fits
-        // This is flexible for both portrait (mobile) and landscape (desktop/inline) views,
-        // maximizing the game size within the context.
-        const minDimension = Math.min(parentWidth, parentHeight);
-        
-        // Use a large portion of the available smallest dimension
-        const canvasSize = minDimension * 0.9;
-        
-        this.canvas.style.width = `${canvasSize}px`;
-        this.canvas.style.height = `${canvasSize}px`;
-
-        this.size = canvasSize * this.devicePixelRatio;
-        this.canvas.width = this.size;
-        this.canvas.height = this.size;
-        
-        this.radius = this.size * 0.4;
-        this.lineWidth = this.size * difficulties[this.currentDifficulty].trackWidthFactor;
+        const parent = this.renderer.canvas.parentElement;
+        this.renderer.resize(
+            parent.offsetWidth, 
+            parent.offsetHeight, 
+            difficulties[this.currentDifficulty].trackWidthFactor
+        );
         
         if (this.gameState !== 'playing') {
             this.draw();
@@ -217,134 +195,31 @@ export class Game {
         if (this.onGameOver) this.onGameOver(this.lastGameData);
     }
 
-    drawVisualizer(pulseAmount) {
-        // Only draw if there's a noticeable beat
-        if (pulseAmount <= 0.1) return;
-
-        const centerX = this.size / 2;
-        const centerY = this.size / 2;
-        const outerRadius = this.radius + this.lineWidth / 2;
-        const innerRadius = this.radius - this.lineWidth / 2;
-
-        const pulseColor = this.currentColorHsl.copy({opacity: pulseAmount * 0.3});
-
-        // --- Outer Pulse ---
-        const maxOuterPulse = this.lineWidth * 0.8;
-        const pulseOuterRadius = outerRadius + (pulseAmount * maxOuterPulse);
-        
-        const outerGradient = this.ctx.createRadialGradient(centerX, centerY, outerRadius, centerX, centerY, pulseOuterRadius);
-        outerGradient.addColorStop(0, 'rgba(0, 0, 0, 0)');
-        outerGradient.addColorStop(0.8, pulseColor.toString());
-        outerGradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
-        
-        this.ctx.fillStyle = outerGradient;
-        this.ctx.fillRect(0, 0, this.size, this.size);
-
-        // --- Inner Pulse ---
-        const maxInnerPulse = innerRadius * 0.7; // How far the glow goes inward
-        const pulseInnerRadius = innerRadius - (pulseAmount * maxInnerPulse);
-
-        const innerGradient = this.ctx.createRadialGradient(centerX, centerY, pulseInnerRadius, centerX, centerY, innerRadius);
-        innerGradient.addColorStop(0, 'rgba(0,0,0,0)');
-        innerGradient.addColorStop(0.5, pulseColor.toString());
-        innerGradient.addColorStop(1, 'rgba(0,0,0,0)');
-
-        this.ctx.fillStyle = innerGradient;
-        this.ctx.fillRect(0, 0, this.size, this.size);
-    }
-
-    draw() {
-        this.ctx.clearRect(0, 0, this.size, this.size);
-
-        const audioData = getAudioData();
-        let pulseAmount = 0;
-        if (audioData) {
-            let bass = 0;
-            for (let i = 0; i < 5; i++) {
-                bass += audioData[i];
-            }
-            bass /= 5;
-            pulseAmount = (bass / 255);
-            this.drawVisualizer(pulseAmount);
-        }
-
-        const lastFrame = this.replayFrames[this.replayFrames.length-1];
-        if(lastFrame) {
-            lastFrame.pulseAmount = pulseAmount;
-        }
-
-        this.ctx.save();
-        this.ctx.translate(this.size / 2, this.size / 2);
-
-        // Draw track
-        this.ctx.beginPath();
-        this.ctx.arc(0, 0, this.radius, 0, Math.PI * 2);
-        this.ctx.strokeStyle = this.colors.secondary;
-        this.ctx.lineWidth = this.lineWidth;
-        this.ctx.lineCap = 'butt';
-        this.ctx.stroke();
-
-        // Draw target zone
-        if (this.targetSize > 0) {
-            this.ctx.beginPath();
-            this.ctx.arc(0, 0, this.radius, this.targetStartAngle, this.targetStartAngle + this.targetSize);
-            this.ctx.strokeStyle = this.currentColorHsl.toString();
-            this.ctx.lineWidth = this.lineWidth * 0.95;
-            this.ctx.lineCap = 'round';
-            this.ctx.stroke();
-        }
-
-        // Draw fail tap indicator
+    // removed drawVisualizer(pulseAmount) {} - moved to game-renderer.js
+    
+    draw(pulseAmount = 0) {
+        // Clear expired failTap
         if (this.failTap) {
             const age = (performance.now() - this.failTap.timestamp) / 1000;
-            if (age < 3) {
-                const opacity = Math.max(0, 1 - (age / 3));
-                const failColor = hsl(this.colors.fail);
-                failColor.opacity = opacity;
-                const failColorStr = failColor.toString();
-
-                this.ctx.save();
-                this.ctx.rotate(this.failTap.angle);
-                
-                // Ghost cursor line
-                this.ctx.beginPath();
-                this.ctx.moveTo(this.radius - this.lineWidth / 2, 0);
-                this.ctx.lineTo(this.radius + this.lineWidth / 2, 0);
-                this.ctx.strokeStyle = failColorStr;
-                this.ctx.lineWidth = this.lineWidth / 2.5;
-                this.ctx.lineCap = 'butt';
-                this.ctx.stroke();
-
-                // 'X' mark for clarity
-                const xSize = this.lineWidth * 0.4;
-                this.ctx.translate(this.radius, 0);
-                this.ctx.beginPath();
-                this.ctx.moveTo(-xSize, -xSize);
-                this.ctx.lineTo(xSize, xSize);
-                this.ctx.moveTo(xSize, -xSize);
-                this.ctx.lineTo(-xSize, xSize);
-                this.ctx.strokeStyle = failColorStr;
-                this.ctx.lineWidth = Math.max(2, this.size * 0.005);
-                this.ctx.stroke();
-
-                this.ctx.restore();
-            } else {
+            if (age >= 3) {
                 this.failTap = null;
             }
         }
 
-        // Draw rotating line
-        this.ctx.rotate(this.angle);
-        this.ctx.beginPath();
-        this.ctx.moveTo(this.radius - this.lineWidth / 2, 0);
-        this.ctx.lineTo(this.radius + this.lineWidth / 2, 0);
-        this.ctx.strokeStyle = this.colors.fail;
-        this.ctx.lineWidth = this.lineWidth / 2.5;
-        this.ctx.lineCap = 'butt';
-        this.ctx.stroke();
-        
-        this.ctx.restore();
+        const state = {
+            colors: this.colors,
+            currentColorHsl: this.currentColorHsl,
+            targetStartAngle: this.targetStartAngle,
+            targetSize: this.targetSize,
+            failTap: this.failTap,
+            angle: this.angle,
+            pulseAmount: pulseAmount
+        };
+
+        this.renderer.draw(state);
     }
+    
+    // removed old draw() implementation - replaced by delegation above
 
     gameLoop(currentTime) {
         const deltaTime = (currentTime - this.lastFrameTime) / 1000;
@@ -356,6 +231,18 @@ export class Game {
         this.currentColorHsl.s += (this.targetColorHsl.s - this.currentColorHsl.s) * lerpFactor;
         this.currentColorHsl.l += (this.targetColorHsl.l - this.currentColorHsl.l) * lerpFactor;
         this.currentColorHsl.opacity += (this.targetColorHsl.opacity - this.currentColorHsl.opacity) * lerpFactor;
+
+        // Audio Analysis
+        const audioData = getAudioData();
+        let pulseAmount = 0;
+        if (audioData) {
+            let bass = 0;
+            for (let i = 0; i < 5; i++) {
+                bass += audioData[i];
+            }
+            bass /= 5;
+            pulseAmount = (bass / 255);
+        }
 
         if (this.gameState === 'playing') {
             this.angle += this.speed * this.direction * deltaTime;
@@ -387,7 +274,7 @@ export class Game {
                 level: this.level,
                 targetColor: this.currentColorHsl.toString(),
                 timestamp: currentTime,
-                pulseAmount: 0,
+                pulseAmount: pulseAmount, // Store pulse for replay
                 opponent: this.opponentState ? {...this.opponentState} : null
             });
         } else if (this.gameState === 'start' || this.gameState === 'gameover') {
@@ -396,14 +283,14 @@ export class Game {
             this.angle += idleSpeed * deltaTime;
         }
 
-        this.draw();
+        this.draw(pulseAmount);
         this.animationFrameId = requestAnimationFrame((t) => this.gameLoop(t));
     }
 
     handleTap() {
         if (this.gameState !== 'playing') return;
         
-        const angleTolerance = Math.atan2(this.lineWidth / 2.5, this.radius);
+        const angleTolerance = Math.atan2(this.renderer.lineWidth / 2.5, this.renderer.radius);
         const inZone = isAngleInArc(this.angle, this.targetStartAngle - angleTolerance, this.targetSize + 2 * angleTolerance);
 
         if (inZone) {
@@ -460,7 +347,6 @@ export class Game {
                 // Lose 1 full heart
                 this.health = Math.max(0, this.health - 100);
                 this.generateNewTarget();
-                // Check death is handled in update loop via vsManagerUpdate hook usually
             }
         }
     }
