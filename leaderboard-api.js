@@ -160,7 +160,11 @@ export async function submitScore(lastGameData, onSuccess, onError) {
             newScore.opponent = gameDataForDb.opponent;
         }
 
-        const difficulty = gameDataForDb.difficulty; // 'easy', 'medium', 'hard', 'vs'
+        let difficulty = gameDataForDb.difficulty; // 'easy', 'medium', 'hard', 'vs'
+        if (gameDataForDb.mode === 'vs') {
+            difficulty = 'vs';
+        }
+
         const profileCollection = room.collection(NEW_COLLECTION_NAME);
 
         // Step 3: Find user's existing profile right before submission

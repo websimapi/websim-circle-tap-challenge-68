@@ -169,9 +169,11 @@ export function renderDetailList(scores, currentPage = 1, itemsPerPage = 10, con
         
         let detailsHtml;
         if (isVs) {
+            const result = game.result || 'ended';
+            const resultColor = result === 'win' ? 'var(--success-color)' : 'var(--fail-color)';
             detailsHtml = `
-                <span class="score-entry-score" style="color: ${game.result === 'win' ? 'var(--success-color)' : 'var(--fail-color)'}">
-                    ${game.result.toUpperCase()} vs ${game.opponent}
+                <span class="score-entry-score" style="color: ${resultColor}">
+                    ${result.toUpperCase()} vs ${game.opponent || 'Unknown'}
                 </span>
                 <span class="score-entry-level">Level: ${game.level || 1}</span>
             `;
