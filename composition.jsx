@@ -4,7 +4,7 @@ import { AbsoluteFill, useCurrentFrame, interpolate, Audio, Sequence, useVideoCo
 import { StarfieldBackground } from "./composition-background.jsx";
 import { GameCanvas } from "./composition-visuals.jsx";
 import { LevelDisplay, EndScreenOverlay, VSLayout } from "./composition-ui.jsx";
-const ReplayComposition = ({ replayData, prefetchedAvatarUrl }) => {
+const ReplayComposition = ({ replayData, prefetchedAvatarUrl, prefetchedOpponentAvatarUrl }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
   if (!replayData || !replayData.frames || replayData.frames.length < 2) {
@@ -81,17 +81,28 @@ const ReplayComposition = ({ replayData, prefetchedAvatarUrl }) => {
         lineNumber: 93,
         columnNumber: 21
       }),
-      isVS ? /* @__PURE__ */ jsxDEV(VSLayout, { frameData: currentFrameData, config }, void 0, false, {
+      isVS ? /* @__PURE__ */ jsxDEV(
+        VSLayout,
+        {
+          frameData: currentFrameData,
+          config,
+          prefetchedAvatarUrl,
+          prefetchedOpponentAvatarUrl
+        },
+        void 0,
+        false,
+        {
+          fileName: "<stdin>",
+          lineNumber: 97,
+          columnNumber: 21
+        }
+      ) : /* @__PURE__ */ jsxDEV("div", { style: { width: "90%", height: "auto", aspectRatio: "1 / 1" }, children: /* @__PURE__ */ jsxDEV(GameCanvas, { frameData: currentFrameData, config }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 97,
-        columnNumber: 21
-      }) : /* @__PURE__ */ jsxDEV("div", { style: { width: "90%", height: "auto", aspectRatio: "1 / 1" }, children: /* @__PURE__ */ jsxDEV(GameCanvas, { frameData: currentFrameData, config }, void 0, false, {
-        fileName: "<stdin>",
-        lineNumber: 100,
+        lineNumber: 105,
         columnNumber: 25
       }) }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 99,
+        lineNumber: 104,
         columnNumber: 21
       })
     ] }, void 0, true, {
@@ -101,17 +112,17 @@ const ReplayComposition = ({ replayData, prefetchedAvatarUrl }) => {
     }),
     showEndScreen && /* @__PURE__ */ jsxDEV(EndScreenOverlay, { score, level, user: currentUser, isGameOver, prefetchedAvatarUrl }, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 105,
+      lineNumber: 110,
       columnNumber: 32
     }),
     /* @__PURE__ */ jsxDEV(Audio, { src: "/Infinite Orbit - Track 1 (Extended 2) - Sonauto.ogg", volume: musicVolume, loop: true }, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 107,
+      lineNumber: 112,
       columnNumber: 13
     }),
     /* @__PURE__ */ jsxDEV(Audio, { src: "/start_sound.mp3", volume: 0.5 }, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 108,
+      lineNumber: 113,
       columnNumber: 13
     }),
     successFrames.map((f, i) => {
@@ -119,11 +130,11 @@ const ReplayComposition = ({ replayData, prefetchedAvatarUrl }) => {
       if (frameForAudio < gameEndFrame) {
         return /* @__PURE__ */ jsxDEV(Sequence, { from: frameForAudio, children: /* @__PURE__ */ jsxDEV(Audio, { src: "/success.mp3" }, void 0, false, {
           fileName: "<stdin>",
-          lineNumber: 115,
+          lineNumber: 120,
           columnNumber: 25
         }) }, `success-${i}`, false, {
           fileName: "<stdin>",
-          lineNumber: 114,
+          lineNumber: 119,
           columnNumber: 22
         });
       }
@@ -131,11 +142,11 @@ const ReplayComposition = ({ replayData, prefetchedAvatarUrl }) => {
     }),
     isGameOver && /* @__PURE__ */ jsxDEV(Sequence, { from: gameEndFrame - 1, children: /* @__PURE__ */ jsxDEV(Audio, { src: "/fail.mp3" }, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 124,
+      lineNumber: 129,
       columnNumber: 21
     }) }, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 123,
+      lineNumber: 128,
       columnNumber: 17
     })
   ] }, void 0, true, {

@@ -46,6 +46,7 @@ const renderPlayer = async (data) => {
     return;
   }
   const prefetchedAvatarUrl = data.config && data.config.currentUser ? await prefetchAvatar(data.config.currentUser) : null;
+  const prefetchedOpponentAvatarUrl = data.config && data.config.opponent ? await prefetchAvatar(data.config.opponent) : null;
   const durationInSeconds = (data.frames[data.frames.length - 1].timestamp - data.frames[0].timestamp) / 1e3;
   const durationInFrames = Math.ceil(durationInSeconds * 30) + 90;
   root.render(
@@ -60,7 +61,7 @@ const renderPlayer = async (data) => {
         loop: true,
         controls: true,
         autoplay: true,
-        inputProps: { replayData: data, prefetchedAvatarUrl },
+        inputProps: { replayData: data, prefetchedAvatarUrl, prefetchedOpponentAvatarUrl },
         style: { width: "100%", height: "100%" },
         numberOfSharedAudioTags: 100
       },
@@ -68,7 +69,7 @@ const renderPlayer = async (data) => {
       false,
       {
         fileName: "<stdin>",
-        lineNumber: 60,
+        lineNumber: 61,
         columnNumber: 7
       }
     )

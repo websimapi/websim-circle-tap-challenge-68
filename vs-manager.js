@@ -181,18 +181,48 @@ export class VSManager {
             }
         }
 
-        // Store render data
-        this.opponentRenderData = {
+        // Store target render data for interpolation
+        this.targetOpponentState = {
             angle: oppData.vs_angle || 0,
             targetStart: oppData.vs_targetStart || 0,
-            targetSize: oppData.vs_targetSize || 0
+            targetSize: oppData.vs_targetSize || 0,
+            level: oppData.vs_level || 1,
+            health: oppData.vs_health || 300
         };
-        
-        this.game.opponentState = this.opponentRenderData;
+
+        // Initialize current state if not set
+        if (!this.currentOpponentState) {
+            this.currentOpponentState = { ...this.targetOpponentState };
+        }
     }
 
     updateGameLoop(deltaTime) {
         if (this.state !== 'playing') return;
+
+        // Interpolate Opponent State
+        if (this.targetOpponentState && this.currentOpponentState) {
+            // Lerp angle correctly handling wrap-around
+            const currentAngle = this.currentOpponentState.angle;
+            const targetAngle = this.targetOpponentState.angle;
+            
+            let diff = targetAngle - currentAngle;
+            // Normalize diff to -PI to PI
+            while (diff < -Math.PI) diff += Math.PI * 2;
+            while (diff > Math.PI) diff -= Math.PI * 2;
+
+            const lerpFactor = Math.min(deltaTime * 10, 1); // Approx 10Hz sync
+            
+            this.currentOpponentState.angle += diff * lerpFactor;
+            
+            // Snap other values (targets usually jump)
+            this.currentOpponentState.targetStart = this.targetOpponentState.targetStart;
+            this.currentOpponentState.targetSize = this.targetOpponentState.targetSize;
+            this.currentOpponentState.level = this.targetOpponentState.level;
+            this.currentOpponentState.health = this.targetOpponentState.health;
+
+            // Update Game's view of opponent for Replay recording
+            this.game.opponentState = { ...this.currentOpponentState };
+        }
 
         // Broadcast my state occasionally (e.g. 10Hz) or on critical change
         const now = performance.now();
@@ -236,7 +266,8 @@ export class VSManager {
     renderLoop() {
         requestAnimationFrame(() => this.renderLoop());
         
-        if (!this.opponentRenderData) return;
+        const d = this.currentOpponentState || this.opponentRenderData;
+        if (!d) return;
 
         const ctx = this.ctx;
         const w = this.opponentCanvas.width;
@@ -256,7 +287,6 @@ export class VSManager {
         ctx.stroke();
 
         // Target
-        const d = this.opponentRenderData;
         if (d.targetSize > 0) {
             ctx.beginPath();
             ctx.arc(cx, cy, r, d.targetStart, d.targetStart + d.targetSize);
