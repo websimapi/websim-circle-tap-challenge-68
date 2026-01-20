@@ -80,8 +80,7 @@ const ReplayComposition = ({ replayData, prefetchedAvatarUrl, prefetchedOpponent
         LevelDisplay,
         {
           level,
-          isVisible: !showEndScreen || isDuringEndScreen,
-          color: currentFrameData.targetColor
+          isVisible: !showEndScreen || isDuringEndScreen
         },
         `level-${level}`,
         false,
@@ -103,16 +102,16 @@ const ReplayComposition = ({ replayData, prefetchedAvatarUrl, prefetchedOpponent
         false,
         {
           fileName: "<stdin>",
-          lineNumber: 102,
+          lineNumber: 101,
           columnNumber: 21
         }
       ) : /* @__PURE__ */ jsxDEV("div", { style: { width: "90%", height: "auto", aspectRatio: "1 / 1" }, children: /* @__PURE__ */ jsxDEV(GameCanvas, { frameData: currentFrameData, config }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 110,
+        lineNumber: 109,
         columnNumber: 25
       }) }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 109,
+        lineNumber: 108,
         columnNumber: 21
       })
     ] }, void 0, true, {
@@ -122,17 +121,17 @@ const ReplayComposition = ({ replayData, prefetchedAvatarUrl, prefetchedOpponent
     }),
     showEndScreen && /* @__PURE__ */ jsxDEV(EndScreenOverlay, { score, level, user: currentUser, isGameOver, prefetchedAvatarUrl }, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 115,
+      lineNumber: 114,
       columnNumber: 32
     }),
     /* @__PURE__ */ jsxDEV(Audio, { src: "/Infinite Orbit - Track 1 (Extended 2) - Sonauto.ogg", volume: musicVolume, loop: true }, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 117,
+      lineNumber: 116,
       columnNumber: 13
     }),
     /* @__PURE__ */ jsxDEV(Audio, { src: "/start_sound.mp3", volume: 0.5 }, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 118,
+      lineNumber: 117,
       columnNumber: 13
     }),
     successFrames.map((f, i) => {
@@ -140,11 +139,11 @@ const ReplayComposition = ({ replayData, prefetchedAvatarUrl, prefetchedOpponent
       if (frameForAudio < gameEndFrame) {
         return /* @__PURE__ */ jsxDEV(Sequence, { from: frameForAudio, children: /* @__PURE__ */ jsxDEV(Audio, { src: "/success.mp3" }, void 0, false, {
           fileName: "<stdin>",
-          lineNumber: 125,
+          lineNumber: 124,
           columnNumber: 25
         }) }, `success-${i}`, false, {
           fileName: "<stdin>",
-          lineNumber: 124,
+          lineNumber: 123,
           columnNumber: 22
         });
       }
@@ -152,11 +151,11 @@ const ReplayComposition = ({ replayData, prefetchedAvatarUrl, prefetchedOpponent
     }),
     isGameOver && /* @__PURE__ */ jsxDEV(Sequence, { from: gameEndFrame - 1, children: /* @__PURE__ */ jsxDEV(Audio, { src: "/fail.mp3" }, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 134,
+      lineNumber: 133,
       columnNumber: 21
     }) }, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 133,
+      lineNumber: 132,
       columnNumber: 17
     })
   ] }, void 0, true, {

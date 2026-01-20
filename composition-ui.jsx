@@ -194,8 +194,7 @@ const PlayerSection = ({ user, avatarUrl, frameData, config, isOpponent }) => {
         {
           level,
           isVisible: true,
-          scaleFactor: 0.5,
-          color: frameData.targetColor
+          scaleFactor: 0.5
         },
         void 0,
         false,
@@ -211,11 +210,11 @@ const PlayerSection = ({ user, avatarUrl, frameData, config, isOpponent }) => {
       }),
       /* @__PURE__ */ jsxDEV("div", { style: { width: "100%", height: "100%" }, children: /* @__PURE__ */ jsxDEV(GameCanvas, { frameData, config }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 149,
+        lineNumber: 148,
         columnNumber: 22
       }) }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 148,
+        lineNumber: 147,
         columnNumber: 17
       })
     ] }, void 0, true, {
@@ -262,7 +261,7 @@ const VSLayout = ({ frameData, config, prefetchedAvatarUrl, prefetchedOpponentAv
       false,
       {
         fileName: "<stdin>",
-        lineNumber: 180,
+        lineNumber: 179,
         columnNumber: 13
       }
     ),
@@ -279,13 +278,13 @@ const VSLayout = ({ frameData, config, prefetchedAvatarUrl, prefetchedOpponentAv
       false,
       {
         fileName: "<stdin>",
-        lineNumber: 187,
+        lineNumber: 186,
         columnNumber: 13
       }
     )
   ] }, void 0, true, {
     fileName: "<stdin>",
-    lineNumber: 179,
+    lineNumber: 178,
     columnNumber: 9
   });
 };
