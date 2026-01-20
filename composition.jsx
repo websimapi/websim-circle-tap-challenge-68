@@ -119,19 +119,23 @@ const ReplayComposition = ({ replayData, prefetchedAvatarUrl, prefetchedOpponent
       lineNumber: 91,
       columnNumber: 13
     }),
-    showEndScreen && /* @__PURE__ */ jsxDEV(EndScreenOverlay, { score, level, user: currentUser, isGameOver, prefetchedAvatarUrl, config }, void 0, false, {
+    showEndScreen && /* @__PURE__ */ jsxDEV(Sequence, { from: gameEndFrame, children: /* @__PURE__ */ jsxDEV(EndScreenOverlay, { score, level, user: currentUser, isGameOver, prefetchedAvatarUrl, config }, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 114,
-      columnNumber: 32
+      lineNumber: 116,
+      columnNumber: 21
+    }) }, void 0, false, {
+      fileName: "<stdin>",
+      lineNumber: 115,
+      columnNumber: 17
     }),
     /* @__PURE__ */ jsxDEV(Audio, { src: "/Infinite Orbit - Track 1 (Extended 2) - Sonauto.ogg", volume: musicVolume, loop: true }, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 116,
+      lineNumber: 120,
       columnNumber: 13
     }),
     /* @__PURE__ */ jsxDEV(Audio, { src: "/start_sound.mp3", volume: 0.5 }, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 117,
+      lineNumber: 121,
       columnNumber: 13
     }),
     successFrames.map((f, i) => {
@@ -139,11 +143,11 @@ const ReplayComposition = ({ replayData, prefetchedAvatarUrl, prefetchedOpponent
       if (frameForAudio < gameEndFrame) {
         return /* @__PURE__ */ jsxDEV(Sequence, { from: frameForAudio, children: /* @__PURE__ */ jsxDEV(Audio, { src: "/success.mp3" }, void 0, false, {
           fileName: "<stdin>",
-          lineNumber: 124,
+          lineNumber: 128,
           columnNumber: 25
         }) }, `success-${i}`, false, {
           fileName: "<stdin>",
-          lineNumber: 123,
+          lineNumber: 127,
           columnNumber: 22
         });
       }
@@ -151,11 +155,11 @@ const ReplayComposition = ({ replayData, prefetchedAvatarUrl, prefetchedOpponent
     }),
     isGameOver && /* @__PURE__ */ jsxDEV(Sequence, { from: gameEndFrame - 1, children: /* @__PURE__ */ jsxDEV(Audio, { src: "/fail.mp3" }, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 133,
+      lineNumber: 137,
       columnNumber: 21
     }) }, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 132,
+      lineNumber: 136,
       columnNumber: 17
     })
   ] }, void 0, true, {
