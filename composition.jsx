@@ -388,18 +388,78 @@ const EndScreenOverlay = ({ score, level, user, isGameOver, prefetchedAvatarUrl 
     columnNumber: 9
   });
 };
+const VSLayout = ({ frameData, config }) => {
+  const oppData = frameData.opponent || { angle: -Math.PI / 2, targetStart: 0, targetSize: 0 };
+  const opponentFrame = {
+    angle: oppData.angle,
+    targetStartAngle: oppData.targetStart,
+    targetSize: oppData.targetSize,
+    targetColor: frameData.targetColor,
+    pulseAmount: frameData.pulseAmount,
+    success: false,
+    fail: false
+  };
+  const opponentName = config.opponent ? config.opponent.username : "Opponent";
+  return /* @__PURE__ */ jsxDEV("div", { style: { display: "flex", flexDirection: "column", width: "100%", height: "100%" }, children: [
+    /* @__PURE__ */ jsxDEV("div", { style: { flex: 1, position: "relative", borderBottom: "2px solid rgba(255,255,255,0.1)", display: "flex", justifyContent: "center", alignItems: "center", backgroundColor: "rgba(0,0,0,0.2)" }, children: [
+      /* @__PURE__ */ jsxDEV("div", { style: { position: "absolute", top: 10, left: 10, color: "#aaa", fontSize: "1.2rem", fontWeight: "bold", zIndex: 10, textShadow: "0 1px 2px black" }, children: opponentName }, void 0, false, {
+        fileName: "<stdin>",
+        lineNumber: 326,
+        columnNumber: 17
+      }),
+      /* @__PURE__ */ jsxDEV("div", { style: { width: "80%", height: "80%", position: "relative" }, children: /* @__PURE__ */ jsxDEV(GameCanvas, { frameData: opponentFrame, config }, void 0, false, {
+        fileName: "<stdin>",
+        lineNumber: 330,
+        columnNumber: 21
+      }) }, void 0, false, {
+        fileName: "<stdin>",
+        lineNumber: 329,
+        columnNumber: 17
+      })
+    ] }, void 0, true, {
+      fileName: "<stdin>",
+      lineNumber: 325,
+      columnNumber: 13
+    }),
+    /* @__PURE__ */ jsxDEV("div", { style: { flex: 1, position: "relative", display: "flex", justifyContent: "center", alignItems: "center" }, children: [
+      /* @__PURE__ */ jsxDEV("div", { style: { position: "absolute", bottom: 10, left: 10, color: config.colors?.secondary || "#fff", fontSize: "1.2rem", fontWeight: "bold", zIndex: 10, textShadow: "0 1px 2px black" }, children: "You" }, void 0, false, {
+        fileName: "<stdin>",
+        lineNumber: 336,
+        columnNumber: 18
+      }),
+      /* @__PURE__ */ jsxDEV("div", { style: { width: "80%", height: "80%", position: "relative" }, children: /* @__PURE__ */ jsxDEV(GameCanvas, { frameData, config }, void 0, false, {
+        fileName: "<stdin>",
+        lineNumber: 340,
+        columnNumber: 21
+      }) }, void 0, false, {
+        fileName: "<stdin>",
+        lineNumber: 339,
+        columnNumber: 17
+      })
+    ] }, void 0, true, {
+      fileName: "<stdin>",
+      lineNumber: 335,
+      columnNumber: 13
+    })
+  ] }, void 0, true, {
+    fileName: "<stdin>",
+    lineNumber: 323,
+    columnNumber: 9
+  });
+};
 const ReplayComposition = ({ replayData, prefetchedAvatarUrl }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
   if (!replayData || !replayData.frames || replayData.frames.length < 2) {
     return /* @__PURE__ */ jsxDEV(AbsoluteFill, { style: { backgroundColor: "#1a1a2e", color: "white", justifyContent: "center", alignItems: "center" }, children: "Loading replay..." }, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 312,
+      lineNumber: 352,
       columnNumber: 16
     });
   }
   const { frames, config } = replayData;
   const { currentUser } = config;
+  const isVS = config.mode === "vs";
   const startTime = frames[0].timestamp;
   const gameEndTime = frames[frames.length - 1].timestamp;
   const gameEndFrame = Math.ceil((gameEndTime - startTime) / 1e3 * 30);
@@ -440,7 +500,7 @@ const ReplayComposition = ({ replayData, prefetchedAvatarUrl }) => {
   return /* @__PURE__ */ jsxDEV(AbsoluteFill, { style: { backgroundColor: "#1a1a2e" }, children: [
     /* @__PURE__ */ jsxDEV(StarfieldBackground, {}, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 370,
+      lineNumber: 405,
       columnNumber: 13
     }),
     !showEndScreen && /* @__PURE__ */ jsxDEV("div", { style: {
@@ -453,47 +513,48 @@ const ReplayComposition = ({ replayData, prefetchedAvatarUrl }) => {
       fontFamily: "Arial, sans-serif",
       zIndex: 10,
       textShadow: "0 2px 4px rgba(0,0,0,0.3)"
-    }, children: [
-      "Score: ",
-      score
-    ] }, void 0, true, {
+    }, children: isVS ? "" : `Score: ${score}` }, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 374,
+      lineNumber: 408,
       columnNumber: 17
     }),
     /* @__PURE__ */ jsxDEV(AbsoluteFill, { style: { justifyContent: "center", alignItems: "center" }, children: [
-      /* @__PURE__ */ jsxDEV(LevelDisplay, { level, isVisible: !showEndScreen || isDuringEndScreen }, `level-${level}`, false, {
+      !isVS && /* @__PURE__ */ jsxDEV(LevelDisplay, { level, isVisible: !showEndScreen || isDuringEndScreen }, `level-${level}`, false, {
         fileName: "<stdin>",
-        lineNumber: 391,
-        columnNumber: 17
-      }),
-      /* @__PURE__ */ jsxDEV("div", { style: { width: "90%", height: "auto", aspectRatio: "1 / 1" }, children: /* @__PURE__ */ jsxDEV(GameCanvas, { frameData: currentFrameData, config }, void 0, false, {
-        fileName: "<stdin>",
-        lineNumber: 393,
+        lineNumber: 425,
         columnNumber: 21
+      }),
+      isVS ? /* @__PURE__ */ jsxDEV(VSLayout, { frameData: currentFrameData, config }, void 0, false, {
+        fileName: "<stdin>",
+        lineNumber: 429,
+        columnNumber: 21
+      }) : /* @__PURE__ */ jsxDEV("div", { style: { width: "90%", height: "auto", aspectRatio: "1 / 1" }, children: /* @__PURE__ */ jsxDEV(GameCanvas, { frameData: currentFrameData, config }, void 0, false, {
+        fileName: "<stdin>",
+        lineNumber: 432,
+        columnNumber: 25
       }) }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 392,
-        columnNumber: 17
+        lineNumber: 431,
+        columnNumber: 21
       })
     ] }, void 0, true, {
       fileName: "<stdin>",
-      lineNumber: 390,
+      lineNumber: 423,
       columnNumber: 13
     }),
     showEndScreen && /* @__PURE__ */ jsxDEV(EndScreenOverlay, { score, level, user: currentUser, isGameOver, prefetchedAvatarUrl }, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 398,
+      lineNumber: 437,
       columnNumber: 32
     }),
     /* @__PURE__ */ jsxDEV(Audio, { src: "/Infinite Orbit - Track 1 (Extended 2) - Sonauto.ogg", volume: musicVolume, loop: true }, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 401,
+      lineNumber: 439,
       columnNumber: 13
     }),
     /* @__PURE__ */ jsxDEV(Audio, { src: "/start_sound.mp3", volume: 0.5 }, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 402,
+      lineNumber: 440,
       columnNumber: 13
     }),
     successFrames.map((f, i) => {
@@ -501,11 +562,11 @@ const ReplayComposition = ({ replayData, prefetchedAvatarUrl }) => {
       if (frameForAudio < gameEndFrame) {
         return /* @__PURE__ */ jsxDEV(Sequence, { from: frameForAudio, children: /* @__PURE__ */ jsxDEV(Audio, { src: "/success.mp3" }, void 0, false, {
           fileName: "<stdin>",
-          lineNumber: 410,
+          lineNumber: 447,
           columnNumber: 25
         }) }, `success-${i}`, false, {
           fileName: "<stdin>",
-          lineNumber: 409,
+          lineNumber: 446,
           columnNumber: 22
         });
       }
@@ -513,16 +574,16 @@ const ReplayComposition = ({ replayData, prefetchedAvatarUrl }) => {
     }),
     isGameOver && /* @__PURE__ */ jsxDEV(Sequence, { from: gameEndFrame - 1, children: /* @__PURE__ */ jsxDEV(Audio, { src: "/fail.mp3" }, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 419,
+      lineNumber: 456,
       columnNumber: 21
     }) }, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 418,
+      lineNumber: 455,
       columnNumber: 17
     })
   ] }, void 0, true, {
     fileName: "<stdin>",
-    lineNumber: 369,
+    lineNumber: 404,
     columnNumber: 9
   });
 };

@@ -145,7 +145,10 @@ export class VSManager {
                 this.state = 'playing';
                 this.ui.updateVSStatus('FIGHT!', true);
                 setTimeout(() => this.ui.updateVSStatus('', false), 1000);
-                this.game.start('easy'); 
+                this.game.start('easy', { 
+                username: this.opponent.username, 
+                avatarUrl: this.opponent.avatarUrl 
+            }); 
             }
         }, 1000);
     }
@@ -184,6 +187,8 @@ export class VSManager {
             targetStart: oppData.vs_targetStart || 0,
             targetSize: oppData.vs_targetSize || 0
         };
+        
+        this.game.opponentState = this.opponentRenderData;
     }
 
     updateGameLoop(deltaTime) {
@@ -210,26 +215,21 @@ export class VSManager {
 
     endMatch(result) { // 'win' or 'loss'
         this.state = 'ended';
-        this.game.gameOver(result === 'win' ? 'You Win!' : 'You Died', result);
+        const opponentName = this.opponent ? this.opponent.username : 'Unknown';
+
+        this.game.gameOver(
+            result === 'win' ? 'You Win!' : 'You Died', 
+            result,
+            opponentName
+        );
         
         room.updatePresence({
             status: 'idle',
             vs_mode_active: false
         });
         
-        room.requestPresenceUpdate(this.opponentId, { type: 'vs_end' });
-
-        // Save result
-        if (this.game.onGameOver) {
-             this.game.onGameOver({
-                score: this.game.score, // Maybe unused in VS
-                level: this.game.level,
-                difficulty: 'vs', // standard string for DB
-                mode: 'vs',
-                result: result,
-                opponent: this.opponent ? this.opponent.username : 'Unknown',
-                timestamp: new Date().toISOString()
-             });
+        if (this.opponentId) {
+            room.requestPresenceUpdate(this.opponentId, { type: 'vs_end' });
         }
     }
 

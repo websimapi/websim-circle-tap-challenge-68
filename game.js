@@ -133,7 +133,7 @@ export class Game {
         this.targetStartAngle = Math.random() * Math.PI * 2;
     }
 
-    start(difficulty) {
+    start(difficulty, opponentInfo = null) {
         this.currentDifficulty = difficulty;
         this.resizeCanvas();
 
@@ -170,14 +170,15 @@ export class Game {
             difficulty: this.currentDifficulty,
             difficulties,
             colors: this.colors,
-            mode: this.mode
+            mode: this.mode,
+            opponent: opponentInfo
         };
         
         if (this.onScoreUpdate) this.onScoreUpdate(this.score);
         if (this.onLevelUp) this.onLevelUp(this.level, true); 
     }
 
-    gameOver(message = null, result = null) {
+    gameOver(message = null, result = null, opponentName = null) {
         playFail();
         this.gameState = 'gameover';
         
@@ -190,6 +191,7 @@ export class Game {
             targetColor: this.currentColorHsl.toString(),
             success: false,
             timestamp: performance.now(),
+            opponent: this.opponentState ? {...this.opponentState} : null
         });
 
         this.lastGameData = {
@@ -203,7 +205,8 @@ export class Game {
             },
             timestamp: new Date().toISOString(),
             // VS extras
-            result: result
+            result: result,
+            opponent: opponentName
         };
 
         // Save to local storage immediately, just in case (only standard mode)
@@ -385,6 +388,7 @@ export class Game {
                 targetColor: this.currentColorHsl.toString(),
                 timestamp: currentTime,
                 pulseAmount: 0,
+                opponent: this.opponentState ? {...this.opponentState} : null
             });
         } else if (this.gameState === 'start' || this.gameState === 'gameover') {
             // Idle spin
