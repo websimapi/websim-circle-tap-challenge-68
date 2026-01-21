@@ -163,7 +163,6 @@ export class Game {
     }
 
     gameOver(message = null, result = null, opponentName = null) {
-        this.replayConfig.result = result;
         playFail();
         this.gameState = 'gameover';
         
