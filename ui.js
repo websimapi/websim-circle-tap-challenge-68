@@ -196,6 +196,47 @@ export class UIController {
     }
 
     // VS Mode UI Methods
+    updateVSLobbyPreview(users) {
+        const container = document.getElementById('vs-lobby-preview');
+        if (!container) return;
+
+        container.innerHTML = '';
+        
+        // Prioritize seeking users (waiting), then playing
+        const sortedUsers = users.sort((a, b) => {
+            if (a.status === 'seeking' && b.status !== 'seeking') return -1;
+            if (a.status !== 'seeking' && b.status === 'seeking') return 1;
+            return 0;
+        });
+
+        // Show max 3 avatars
+        const maxAvatars = 3;
+        const count = sortedUsers.length;
+        const displayUsers = sortedUsers.slice(0, maxAvatars);
+
+        displayUsers.forEach((user, index) => {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'lobby-avatar-container';
+            // Reverse z-index so first element is on top of the stack
+            wrapper.style.zIndex = maxAvatars - index; 
+
+            const img = document.createElement('img');
+            img.src = user.avatarUrl || `https://images.websim.com/avatar/${user.username}`;
+            img.className = `lobby-avatar status-${user.status}`;
+            img.title = `${user.username} (${user.status === 'seeking' ? 'Waiting' : 'Fighting'})`;
+            
+            wrapper.appendChild(img);
+            container.appendChild(wrapper);
+        });
+
+        if (count > maxAvatars) {
+            const overflow = document.createElement('div');
+            overflow.className = 'lobby-overflow';
+            overflow.textContent = `+${count - maxAvatars}`;
+            container.appendChild(overflow);
+        }
+    }
+
     updateVSStatus(text, show) {
         this.elements.vsStatusDisplay.textContent = text;
         if (show) this.elements.vsStatusDisplay.classList.remove('hidden');

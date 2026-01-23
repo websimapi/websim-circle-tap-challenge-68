@@ -59,11 +59,38 @@ export class VSManager {
     }
 
     handlePresenceUpdate(presence) {
+        // Update Lobby UI (Title Screen)
+        this.updateLobbyPreview(presence);
+
         if (this.state === 'seeking') {
             this.attemptMatchmaking(presence);
         } else if (this.state === 'playing' || this.state === 'counting_down') {
             this.syncGameState(presence);
         }
+    }
+
+    updateLobbyPreview(presence) {
+        const lobbyUsers = [];
+        const myId = room.clientId;
+
+        Object.entries(presence).forEach(([clientId, data]) => {
+            // Include everyone in VS mode, except potentially myself if I want to see "others"
+            // But usually seeing myself confirms I am in the pool. 
+            // However, the prompt implies "people waiting", so let's show all active VS users.
+            if (data.vs_mode_active && clientId !== myId) {
+                const peer = room.peers[clientId];
+                if (peer) {
+                    lobbyUsers.push({
+                        username: peer.username,
+                        avatarUrl: peer.avatarUrl,
+                        status: data.status, // 'seeking' or 'playing'
+                        clientId: clientId
+                    });
+                }
+            }
+        });
+
+        this.ui.updateVSLobbyPreview(lobbyUsers);
     }
 
     attemptMatchmaking(presence) {

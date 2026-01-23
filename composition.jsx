@@ -119,7 +119,7 @@ const ReplayComposition = ({ replayData, prefetchedAvatarUrl, prefetchedOpponent
       lineNumber: 91,
       columnNumber: 13
     }),
-    showEndScreen && /* @__PURE__ */ jsxDEV(EndScreenOverlay, { score, level, user: currentUser, isGameOver, prefetchedAvatarUrl }, void 0, false, {
+    showEndScreen && /* @__PURE__ */ jsxDEV(EndScreenOverlay, { score, level, user: currentUser, isGameOver, prefetchedAvatarUrl, config }, void 0, false, {
       fileName: "<stdin>",
       lineNumber: 114,
       columnNumber: 32
